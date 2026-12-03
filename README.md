@@ -589,115 +589,110 @@ R.N.11. Autoridad exclusiva de moderación de comentarios
 
 ### 5.2. Escenarios de prueba
 
-
-Escenario de prueba 1
+Escenario de prueba 1: el cliente *manolito25* registra un log de *Before Sunrise* (dirigida por Richard Linklater y clasificada como Romance y Drama) con valoración 5.0 y un comentario, la marca como favorita y la añade a su lista pública "Favoritas 2024". Otra clienta, *lucia_cine*, le sigue y da like a su log.
 ![Escenario de prueba 1](diagramas/escenario_prueba1.svg)
 
-
-Escenario de prueba 2
+Escenario de prueba 2: el cliente *juangarcia* añade *Dune: Parte Tres* a sus pendientes (QuiereVer) antes del estreno, y tras verla registra un log con valoración 4.5, da like a la película y la incluye en su lista privada "Ciencia ficción y fantasía".
 ![Escenario de prueba 2](diagramas/escenario_prueba2.svg)
 
-
-Escenario de prueba 3
+Escenario de prueba 3: el cliente *davidsanchez*, con perfil privado, registra dos logs de *2001: Una odisea del espacio* (dirigida por Stanley Kubrick). El segundo no tiene valoración ni comentario (atributos opcionales) y queda marcado como rewatch (R.N.04). La película figura entre sus favoritas y en su lista privada "Clásicos". También aparece un administrador, para mostrar la jerarquía de Usuario.
 ![Escenario de prueba 3](diagramas/escenario_prueba3.svg)
 
 ## 6. Matrices de trazabilidad
 
 - Matriz de trazabilidad entre los elementos del modelo conceptual y los requisitos.
 
+|          | *Usuario* | *Cliente* | *Administrador* | Generalización | *Log* | *Película* | *Profesional* | *Tag* | *Lista* | *Participa* |
+|:---------|:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|
+| RI-1     | X | X | X | X |   |   |   |   |   |   |
+| RI-2     |   |   |   |   |   | X |   | X |   |   |
+| RI-3     |   | X |   |   | X | X |   |   |   |   |
+| RI-4     |   |   |   |   |   | X |   |   | X |   |
+| RI-5     |   | X |   |   |   | X |   |   |   |   |
+| RI-6     |   |   |   |   |   |   | X |   |   |   |
+| RI-7     |   |   |   |   |   | X | X |   |   | X |
+| RI-8     |   | X |   |   | X | X |   |   |   |   |
+| RF-1.01  | X | X |   |   |   |   |   |   |   |   |
+| RF-1.02  | X | X | X |   | X |   |   |   | X |   |
+| RF-1.03  | X | X |   |   |   |   |   |   |   |   |
+| RF-1.04  | X | X | X | X |   |   |   |   |   |   |
+| RF-2.01  |   |   | X |   |   | X |   | X |   |   |
+| RF-2.02  |   |   |   |   | X | X |   | X |   |   |
+| RF-2.03  |   |   | X |   |   | X |   | X |   |   |
+| RF-2.04  |   |   | X |   |   | X |   |   |   |   |
+| RF-3.01  |   | X |   |   | X | X |   |   |   |   |
+| RF-3.02  |   | X |   |   | X | X |   |   |   |   |
+| RF-3.03  |   | X |   |   | X |   |   |   |   |   |
+| RF-3.04  |   | X | X |   | X |   |   |   |   |   |
+| RF-4.01  |   | X |   |   |   |   |   |   | X |   |
+| RF-4.02  |   |   |   |   |   | X |   |   | X |   |
+| RF-4.03  |   | X |   |   |   | X |   |   | X |   |
+| RF-4.04  |   | X |   |   |   |   |   |   | X |   |
+| RF-5.01  |   | X |   |   |   | X |   |   |   |   |
+| RF-5.02  |   | X |   |   |   | X |   |   |   |   |
+| RF-5.03  |   | X |   |   |   | X |   |   |   |   |
+| RF-5.04  |   | X |   |   |   | X |   |   |   |   |
+| RF-6.01  |   |   | X |   |   | X | X |   |   | X |
+| RF-6.02  |   |   |   |   |   | X | X |   |   | X |
+| RF-6.03  |   |   | X |   |   | X | X |   |   | X |
+| RF-6.04  |   |   | X |   |   | X | X |   |   | X |
+| RN-1     | X |   |   |   |   |   |   |   |   |   |
+| RN-2     |   |   |   |   | X |   |   |   |   |   |
+| RN-3     |   |   |   |   | X | X |   |   |   |   |
+| RN-4     |   | X |   |   | X | X |   |   |   |   |
+| RN-5     |   | X |   |   |   | X |   |   |   |   |
+| RN-6     |   |   |   |   |   |   |   |   | X |   |
+| RN-7     |   | X |   |   | X |   |   |   |   |   |
+| RN-8     |   | X |   |   |   |   |   |   |   |   |
+| RN-9     |   | X |   |   |   |   |   |   | X |   |
+| RN-10    |   |   |   |   |   | X |   |   |   |   |
+| RN-11    |   |   | X |   | X |   |   |   |   |   |
 
-|          | *InicioSesión* | *Cliente*  | *Administrador* | Generalización | *Lista*    | crea       |
-|:---------|:----------------|:------------|:-----------------|:----------------|:------------|:------------|
-| RI-1     | X              | X          | X               | X              |            |            |
-| RI-2     |                |            |                 |                |            |            |
-| RI-3     |                | X          |                 |                |            |            |
-| RI-4     |                | X          |                 |                | X          | X          |
-| RI-5     |                | X          |                 |                |            |            |
-| RI-6     |                |            |                 |                |            |            |
-| RI-7     |                |            |                 |                |            |            |
-| RI-8     |                | X          |                 |                |            |            |
-| RF-1.01  | X              | X          |                 | X              |            |            |
-| RF-1.02  |                | X          |                 |                | X          | X          |
-| RF-1.03  | X              | X          |                 |                |            |            |
-| RF-1.04  | X              | X          | X               | X              |            |            |
-| RF-2.01  |                |            |                 |                |            |            |
-| RF-2.02  |                |            |                 |                |            |            |
-| RF-2.03  |                |            |                 |                |            |            |
-| RF-2.04  |                |            |                 |                |            |            |
-| RF-3.01  |                | X          |                 |                |            |            |
-| RF-3.02  |                | X          |                 |                |            |            |
-| RF-3.03  |                | X          |                 |                |            |            |
-| RF-3.04  |                | X          | X               |                |            |            |
-| RF-4.01  |                | X          |                 |                | X          | X          |
-| RF-4.02  |                | X          |                 |                | X          | X          |
-| RF-4.03  |                | X          |                 |                | X          | X          |
-| RF-4.04  |                | X          |                 |                | X          | X          |
-| RF-5.01  |                | X          |                 |                |            |            |
-| RF-5.02  |                | X          |                 |                |            |            |
-| RF-5.03  |                | X          |                 |                |            |            |
-| RF-5.04  |                | X          |                 |                |            |            |
-| RF-6.01  |                |            |                 |                |            |            |
-| RF-6.02  |                |            |                 |                |            |            |
-| RF-6.03  |                |            |                 |                |            |            |
-| RF-6.04  |                |            |                 |                |            |            |
-| RN-1     | X              | X          |                 |                |            |            |
-| RN-2     |                |            |                 |                |            |            |
-| RN-3     |                |            |                 |                |            |            |
-| RN-4     |                | X          |                 |                |            |            |
-| RN-5     |                | X          |                 |                |            |            |
-| RN-6     |                |            |                 |                | X          |            |
-| RN-7     |                | X          |                 |                |            |            |
-| RN-8     |                | X          |                 |                |            |            |
-| RN-9     |                | X          |                 |                | X          | X          |
-| RN-10    |                |            |                 |                |            |            |
-| RN-11    |                | X          | X               |                |            |            |
-
-|          | *Película* | *Profesional* | trabaja    | *AsProfesionalPelícula* | *Valoración* | *PelículaPorVer* | esVisualizadaPor |
-|:---------|:------------|:---------------|:------------|:-------------------------|:--------------|:------------------|:------------------|
-| RI-1     |            |               |            |                         |              |                  |                  |
-| RI-2     | X          |               |            |                         |              |                  |                  |
-| RI-3     | X          |               |            |                         | X            |                  | X                |
-| RI-4     | X          |               |            |                         |              |                  |                  |
-| RI-5     | X          |               |            |                         |              | X                | X                |
-| RI-6     |            | X             |            |                         |              |                  |                  |
-| RI-7     | X          | X             | X          | X                       |              |                  |                  |
-| RI-8     |            |               |            |                         | X            |                  |                  |
-| RF-1.01  |            |               |            |                         |              |                  |                  |
-| RF-1.02  |            |               |            |                         | X            |                  | X                |
-| RF-1.03  |            |               |            |                         |              |                  |                  |
-| RF-1.04  |            |               |            |                         |              |                  |                  |
-| RF-2.01  | X          |               |            |                         |              |                  |                  |
-| RF-2.02  | X          |               |            |                         | X            |                  | X                |
-| RF-2.03  | X          |               |            |                         |              |                  |                  |
-| RF-2.04  | X          |               |            |                         |              |                  |                  |
-| RF-3.01  | X          |               |            |                         | X            |                  | X                |
-| RF-3.02  | X          |               |            |                         | X            |                  | X                |
-| RF-3.03  |            |               |            |                         | X            |                  | X                |
-| RF-3.04  |            |               |            |                         | X            |                  | X                |
-| RF-4.01  |            |               |            |                         |              |                  |                  |
-| RF-4.02  | X          |               |            |                         |              |                  |                  |
-| RF-4.03  | X          |               |            |                         |              |                  |                  |
-| RF-4.04  |            |               |            |                         |              |                  |                  |
-| RF-5.01  | X          |               |            |                         |              | X                | X                |
-| RF-5.02  | X          |               |            |                         |              | X                | X                |
-| RF-5.03  | X          |               |            |                         |              | X                | X                |
-| RF-5.04  | X          |               |            |                         |              | X                | X                |
-| RF-6.01  | X          | X             | X          | X                       |              |                  |                  |
-| RF-6.02  | X          | X             | X          | X                       |              |                  |                  |
-| RF-6.03  | X          | X             | X          | X                       |              |                  |                  |
-| RF-6.04  | X          | X             | X          | X                       |              |                  |                  |
-| RN-1     |            |               |            |                         |              |                  |                  |
-| RN-2     |            |               |            |                         | X            |                  | X                |
-| RN-3     | X          |               |            |                         | X            |                  | X                |
-| RN-4     | X          |               |            |                         | X            |                  | X                |
-| RN-5     | X          |               |            |                         |              |                  |                  |
-| RN-6     | X          |               |            |                         |              | X                | X                |
-| RN-7     |            |               |            |                         | X            |                  | X                |
-| RN-8     |            |               |            |                         |              |                  |                  |
-| RN-9     |            |               |            |                         |              |                  |                  |
-| RN-10    | X          |               |            |                         |              |                  |                  |
-| RN-11    |            |               |            |                         | X            |                  | X                |
-
+|          | registra | sobre | *LikeLog* | esFavorita | *QuiereVer* | *LikePelícula* | *Sigue* | crea | contiene | clasifica |
+|:---------|:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|
+| RI-1     |   |   |   |   |   |   |   |   |   |   |
+| RI-2     |   |   |   |   |   |   |   |   |   | X |
+| RI-3     | X | X |   |   |   |   |   |   |   |   |
+| RI-4     |   |   |   |   |   |   |   | X | X |   |
+| RI-5     |   |   |   |   | X |   |   |   |   |   |
+| RI-6     |   |   |   |   |   |   |   |   |   |   |
+| RI-7     |   |   |   |   |   |   |   |   |   |   |
+| RI-8     |   |   | X |   |   | X | X |   |   |   |
+| RF-1.01  |   |   |   |   |   |   |   |   |   |   |
+| RF-1.02  | X |   |   | X |   |   | X | X |   |   |
+| RF-1.03  |   |   |   |   |   |   |   |   |   |   |
+| RF-1.04  |   |   |   |   |   |   |   |   |   |   |
+| RF-2.01  |   |   |   |   |   |   |   |   |   | X |
+| RF-2.02  |   | X |   |   |   |   |   |   |   | X |
+| RF-2.03  |   |   |   |   |   |   |   |   |   | X |
+| RF-2.04  |   |   |   |   |   |   |   |   |   |   |
+| RF-3.01  | X | X |   |   |   |   |   |   |   |   |
+| RF-3.02  | X | X | X |   |   |   |   |   |   |   |
+| RF-3.03  | X |   |   |   |   |   |   |   |   |   |
+| RF-3.04  | X |   |   |   |   |   |   |   |   |   |
+| RF-4.01  |   |   |   |   |   |   |   | X |   |   |
+| RF-4.02  |   |   |   |   |   |   |   |   | X |   |
+| RF-4.03  |   |   |   |   |   |   |   | X | X |   |
+| RF-4.04  |   |   |   |   |   |   |   | X |   |   |
+| RF-5.01  |   |   |   |   | X |   |   |   |   |   |
+| RF-5.02  |   |   |   |   | X |   |   |   |   |   |
+| RF-5.03  |   |   |   |   | X |   |   |   |   |   |
+| RF-5.04  |   |   |   |   | X |   |   |   |   |   |
+| RF-6.01  |   |   |   |   |   |   |   |   |   |   |
+| RF-6.02  |   |   |   |   |   |   |   |   |   |   |
+| RF-6.03  |   |   |   |   |   |   |   |   |   |   |
+| RF-6.04  |   |   |   |   |   |   |   |   |   |   |
+| RN-1     |   |   |   |   |   |   |   |   |   |   |
+| RN-2     |   |   |   |   |   |   |   |   |   |   |
+| RN-3     |   | X |   |   |   |   |   |   |   |   |
+| RN-4     | X | X |   |   |   |   |   |   |   |   |
+| RN-5     |   |   |   | X |   |   |   |   |   |   |
+| RN-6     |   |   |   |   | X |   |   |   | X |   |
+| RN-7     | X |   | X |   |   | X |   |   |   |   |
+| RN-8     |   |   |   |   |   |   | X |   |   |   |
+| RN-9     |   |   |   |   |   |   |   |   |   |   |
+| RN-10    |   |   |   |   |   |   |   |   |   |   |
+| RN-11    |   |   |   |   |   |   |   |   |   |   |
 
 -- fin entregable 2 --
 
