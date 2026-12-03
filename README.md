@@ -581,7 +581,7 @@ R.N.11. Autoridad exclusiva de moderación de comentarios
 ### 5.1. Diagramas de clases UML
 
 
-![Diagrama UML](diagramas/diagrama_uml.svg)
+![Diagrama UML](diagramas/DiagramaModelado.svg)
 
 
 
