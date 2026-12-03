@@ -592,7 +592,7 @@ R.N.11. Autoridad exclusiva de moderación de comentarios
 Escenario de prueba 1: el cliente *manolito25* registra un log de *Before Sunrise* (dirigida por Richard Linklater y clasificada como Romance y Drama) con valoración 5.0 y un comentario, la marca como favorita y la añade a su lista pública "Favoritas 2024". Otra clienta, *lucia_cine*, le sigue y da like a su log.
 ![Escenario de prueba 1](diagramas/escenario_prueba1.svg)
 
-Escenario de prueba 2: el cliente *juangarcia* añade *Dune: Parte Tres* a sus pendientes (QuiereVer) antes del estreno, y tras verla registra un log con valoración 4.5, da like a la película y la incluye en su lista privada "Ciencia ficción y fantasía".
+Escenario de prueba 2: el cliente *juangarcia* añade *Dune: Parte Dos* a las películas que quiere ver (PorVer) antes del estreno, y tras verla registra un log con valoración 4.5, da like a la película y la incluye en su lista privada "Ciencia ficción y fantasía".
 ![Escenario de prueba 2](diagramas/escenario_prueba2.svg)
 
 Escenario de prueba 3: el cliente *davidsanchez*, con perfil privado, registra dos logs de *2001: Una odisea del espacio* (dirigida por Stanley Kubrick). El segundo no tiene valoración ni comentario (atributos opcionales) y queda marcado como rewatch (R.N.04). La película figura entre sus favoritas y en su lista privada "Clásicos". También aparece un administrador, para mostrar la jerarquía de Usuario.
@@ -602,7 +602,7 @@ Escenario de prueba 3: el cliente *davidsanchez*, con perfil privado, registra d
 
 - Matriz de trazabilidad entre los elementos del modelo conceptual y los requisitos.
 
-|          | *Usuario* | *Cliente* | *Administrador* | Generalización | *Log* | *Película* | *Profesional* | *Tag* | *Lista* | *Participa* |
+|          | *Usuario* | *Cliente* | *Administrador* | Generalización | *Log* | *Película* | *Profesional* | *Tag* | *Lista* | *Participación* |
 |:---------|:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|
 | RI-1     | X | X | X | X |   |   |   |   |   |   |
 | RI-2     |   |   |   |   |   | X |   | X |   |   |
@@ -648,7 +648,7 @@ Escenario de prueba 3: el cliente *davidsanchez*, con perfil privado, registra d
 | RN-10    |   |   |   |   |   | X |   |   |   |   |
 | RN-11    |   |   | X |   | X |   |   |   |   |   |
 
-|          | registra | sobre | *LikeLog* | esFavorita | *QuiereVer* | *LikePelícula* | *Sigue* | crea | contiene | clasifica |
+|          | registra | sobre | *LikeLog* | esFavorita | *PorVer* | *LikePelícula* | *Sigue* | crea | contiene | clasifica |
 |:---------|:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|
 | RI-1     |   |   |   |   |   |   |   |   |   |   |
 | RI-2     |   |   |   |   |   |   |   |   |   | X |
@@ -698,11 +698,45 @@ Escenario de prueba 3: el cliente *davidsanchez*, con perfil privado, registra d
 
 ## 7. Modelo relacional en 3FN
 
-- Relaciones obtenidas al aplicar la transformación del modelo conceptual.
+Relaciones obtenidas al aplicar la transformación del modelo conceptual ([diagrama UML](diagramas/DiagramaModelado.svg)). Notación: la clave primaria (PK) va en **negrita**, las claves ajenas (FK) se indican con → y las claves alternativas (AK) se implementan con `UNIQUE`. Todos los atributos son `NOT NULL` salvo los marcados como [opcional].
+
+Las entidades se transforman en relaciones con una clave primaria artificial (`...Id`). Las asociaciones 1 a muchos se transforman en una clave ajena en el lado "muchos", y las asociaciones muchos a muchos (con o sin clase asociación) en una relación propia cuya clave primaria es la combinación de las dos claves ajenas.
+
+| Relación | Atributos | Restricciones | Origen en el MC |
+|:---|:---|:---|:---|
+| Usuarios | (**usuarioId**, nombreUsuario, correo, contraseña) | AK(nombreUsuario), AK(correo) — R.N.01 | Usuario |
+| Clientes | (**usuarioId** → Usuarios, esPrivado) | | Cliente |
+| Administradores | (**usuarioId** → Usuarios) | | Administrador |
+| Peliculas | (**peliculaId**, titulo, fechaEstreno, duracion, sinopsis) | CHECK(duracion > 0) — R.N.10 | Película |
+| Profesionales | (**profesionalId**, nombre, nacionalidad, fechaNacimiento) | | Profesional |
+| Tags | (**tagId**, nombre) | AK(nombre) | Tag |
+| Listas | (**listaId**, clienteId → Clientes, nombre, descripcion [opcional], esPrivada) | | Lista + crea |
+| Logs | (**logId**, clienteId → Clientes, peliculaId → Peliculas, fechaHora, valoracion [opcional], comentario [opcional], esRewatch) | CHECK(valoracion BETWEEN 0.5 AND 5 AND valoracion * 2 = FLOOR(valoracion * 2)) — R.N.02 | Log + registra + sobre |
+| Participaciones | (**peliculaId** → Peliculas, **profesionalId** → Profesionales, funcion) | | Participación |
+| PeliculasTags | (**peliculaId** → Peliculas, **tagId** → Tags) | | clasifica |
+| ListasPeliculas | (**listaId** → Listas, **peliculaId** → Peliculas) | | contiene |
+| Favoritas | (**clienteId** → Clientes, **peliculaId** → Peliculas, posicion) | AK(clienteId, posicion), CHECK(posicion BETWEEN 1 AND 4) — R.N.05 | esFavorita {ordered} |
+| PorVer | (**clienteId** → Clientes, **peliculaId** → Peliculas, fechaAnadida) | | PorVer |
+| LikesLogs | (**clienteId** → Clientes, **logId** → Logs, fecha) | | LikeLog |
+| LikesPeliculas | (**clienteId** → Clientes, **peliculaId** → Peliculas, fecha) | | LikePelícula |
+| Seguimientos | (**seguidorId** → Clientes, **seguidoId** → Clientes, fecha) | CHECK(seguidorId <> seguidoId) — R.N.08 | Sigue |
+
+Observaciones:
+
+- Las claves primarias compuestas de ListasPeliculas, PorVer, LikesLogs, LikesPeliculas y Seguimientos impiden los duplicados exigidos por R.N.06, R.N.07 y R.N.08.
+- El atributo derivado /esRewatch se almacena en Logs y lo calcula un trigger al insertar (R.N.04).
+- Las restricciones que dependen de otras tablas o del momento actual no pueden expresarse con `CHECK` y se implementarán con triggers: la fecha de un log entre el estreno de la película y el momento actual (R.N.03), y la prohibición de dar like a un log propio (R.N.07).
+- La multiplicidad 1..* de Participación (toda película tiene al menos un profesional) no puede garantizarse de forma declarativa; se controlará en los procedimientos de alta de películas.
+- R.N.09 (privacidad) y R.N.11 (moderación) son reglas de acceso y se aplican en las consultas y procedimientos, no en la estructura de las tablas.
 
 ### 7.1.  Justificación de la estrategia de transformación de jerarquías
 
-- si se identificaron jerarquías en el MC.
+En el modelo conceptual existe la jerarquía Usuario → {Cliente, Administrador} con las restricciones {completa, disjunta}. Se ha elegido la estrategia de **una relación para la superclase y una relación para cada subclase** (Usuarios, Clientes y Administradores), donde la clave primaria de cada subclase es a la vez clave ajena hacia Usuarios:
+
+- Los atributos comunes (nombreUsuario, correo, contraseña) quedan en Usuarios, de modo que la unicidad de R.N.01 se garantiza con un simple `UNIQUE` sobre una única tabla.
+- Cliente participa en casi todas las asociaciones del modelo (logs, listas, favoritas, likes, seguimientos...). Al tener su propia relación, todas esas claves ajenas apuntan a Clientes y la base de datos impide que un administrador tenga logs o listas, algo que no sería posible con una única tabla Usuarios con un atributo de tipo.
+- Con solo las relaciones de las subclases, los atributos comunes se repetirían en dos tablas y la unicidad de nombreUsuario y correo tendría que comprobarse entre ambas mediante triggers.
+- Las restricciones {completa, disjunta} (todo usuario es cliente o administrador, y nunca ambos) se garantizarán mediante triggers.
 
 
 ### 8. Matriz de trazabilidad MC/SQL (opcional):
