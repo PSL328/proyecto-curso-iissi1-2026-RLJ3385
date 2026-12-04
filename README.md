@@ -700,11 +700,16 @@ Escenario de prueba 3: el cliente *davidsanchez*, con perfil privado, registra d
 
 Relaciones obtenidas al aplicar la transformación del modelo conceptual ([diagrama UML](diagramas/DiagramaModelado.svg)). Notación: la clave primaria (PK) va en **negrita**, las claves ajenas (FK) se indican con → y las claves alternativas (AK) se implementan con `UNIQUE`. Todos los atributos son `NOT NULL` salvo los marcados como [opcional].
 
-Las entidades se transforman en relaciones con una clave primaria artificial (`...Id`). Las asociaciones 1 a muchos se transforman en una clave ajena en el lado "muchos", y las asociaciones muchos a muchos (con o sin clase asociación) en una relación propia cuya clave primaria es la combinación de las dos claves ajenas.
+Reglas de transformación aplicadas:
+
+- Cada entidad se transforma en una relación con una clave primaria artificial (`...Id`).
+- Las asociaciones 1 a muchos se transforman en una clave ajena en el lado "muchos" (por ejemplo, `clienteId` en Listas).
+- Las asociaciones muchos a muchos, con o sin clase asociación, se transforman en una relación propia con su propia clave primaria artificial y la pareja de claves ajenas como clave alternativa, igual que en los ejemplos de clase (T8).
+- Los extremos `{ordered}` se transforman en un atributo `posicion`.
 
 | Relación | Atributos | Restricciones | Origen en el MC |
 |:---|:---|:---|:---|
-| Usuarios | (**usuarioId**, nombreUsuario, correo, contraseña) | AK(nombreUsuario), AK(correo) — R.N.01 | Usuario |
+| Usuarios | (**usuarioId**, nombreUsuario, correo, contrasena) | AK(nombreUsuario), AK(correo) — R.N.01 | Usuario |
 | Clientes | (**usuarioId** → Usuarios, esPrivado) | | Cliente |
 | Administradores | (**usuarioId** → Usuarios) | | Administrador |
 | Peliculas | (**peliculaId**, titulo, fechaEstreno, duracion, sinopsis) | CHECK(duracion > 0) — R.N.10 | Película |
@@ -712,18 +717,20 @@ Las entidades se transforman en relaciones con una clave primaria artificial (`.
 | Tags | (**tagId**, nombre) | AK(nombre) | Tag |
 | Listas | (**listaId**, clienteId → Clientes, nombre, descripcion [opcional], esPrivada) | | Lista + crea |
 | Logs | (**logId**, clienteId → Clientes, peliculaId → Peliculas, fechaHora, valoracion [opcional], comentario [opcional], esRewatch) | CHECK(valoracion BETWEEN 0.5 AND 5 AND valoracion * 2 = FLOOR(valoracion * 2)) — R.N.02 | Log + registra + sobre |
-| Participaciones | (**peliculaId** → Peliculas, **profesionalId** → Profesionales, funcion) | | Participación |
-| PeliculasTags | (**peliculaId** → Peliculas, **tagId** → Tags) | | clasifica |
-| ListasPeliculas | (**listaId** → Listas, **peliculaId** → Peliculas) | | contiene |
-| Favoritas | (**clienteId** → Clientes, **peliculaId** → Peliculas, posicion) | AK(clienteId, posicion), CHECK(posicion BETWEEN 1 AND 4) — R.N.05 | esFavorita {ordered} |
-| PorVer | (**clienteId** → Clientes, **peliculaId** → Peliculas, fechaAnadida) | | PorVer |
-| LikesLogs | (**clienteId** → Clientes, **logId** → Logs, fecha) | | LikeLog |
-| LikesPeliculas | (**clienteId** → Clientes, **peliculaId** → Peliculas, fecha) | | LikePelícula |
-| Seguimientos | (**seguidorId** → Clientes, **seguidoId** → Clientes, fecha) | CHECK(seguidorId <> seguidoId) — R.N.08 | Sigue |
+| Participaciones | (**participacionId**, peliculaId → Peliculas, profesionalId → Profesionales, funcion, personaje [opcional]) | AK(peliculaId, profesionalId, funcion) | Participación |
+| PeliculasTags | (**peliculaTagId**, peliculaId → Peliculas, tagId → Tags) | AK(peliculaId, tagId) | clasifica |
+| ListasPeliculas | (**listaPeliculaId**, listaId → Listas, peliculaId → Peliculas, posicion) | AK(listaId, peliculaId) — R.N.06; AK(listaId, posicion), CHECK(posicion > 0) — R.F.4.03 | contiene {ordered} |
+| Favoritas | (**favoritaId**, clienteId → Clientes, peliculaId → Peliculas, posicion) | AK(clienteId, peliculaId); AK(clienteId, posicion), CHECK(posicion BETWEEN 1 AND 4) — R.N.05 | esFavorita {ordered} |
+| PorVer | (**porVerId**, clienteId → Clientes, peliculaId → Peliculas, fechaAnadida, prioridad, notas [opcional]) | AK(clienteId, peliculaId) — R.N.06; CHECK(prioridad > 0) — R.F.5.03 | PorVer |
+| LikesLogs | (**likeLogId**, clienteId → Clientes, logId → Logs, fecha) | AK(clienteId, logId) — R.N.07 | LikeLog |
+| LikesPeliculas | (**likePeliculaId**, clienteId → Clientes, peliculaId → Peliculas, fecha) | AK(clienteId, peliculaId) — R.N.07 | LikePelícula |
+| Seguimientos | (**seguimientoId**, seguidorId → Clientes, seguidoId → Clientes, fecha) | AK(seguidorId, seguidoId), CHECK(seguidorId <> seguidoId) — R.N.08 | Sigue |
 
 Observaciones:
 
-- Las claves primarias compuestas de ListasPeliculas, PorVer, LikesLogs, LikesPeliculas y Seguimientos impiden los duplicados exigidos por R.N.06, R.N.07 y R.N.08.
+- Las claves alternativas sobre la pareja de claves ajenas impiden los duplicados exigidos por R.N.06, R.N.07 y R.N.08.
+- En Participaciones la `funcion` forma parte de la clave alternativa, de modo que un mismo profesional puede tener varias funciones en una película (por ejemplo, director y actor) pero no repetir la misma.
+- `posicion` en ListasPeliculas y `prioridad` y `notas` en PorVer permiten reordenar las listas y la watchlist (R.F.4.03 y R.F.5.03).
 - El atributo derivado /esRewatch se almacena en Logs y lo calcula un trigger al insertar (R.N.04).
 - Las restricciones que dependen de otras tablas o del momento actual no pueden expresarse con `CHECK` y se implementarán con triggers: la fecha de un log entre el estreno de la película y el momento actual (R.N.03), y la prohibición de dar like a un log propio (R.N.07).
 - La multiplicidad 1..* de Participación (toda película tiene al menos un profesional) no puede garantizarse de forma declarativa; se controlará en los procedimientos de alta de películas.
