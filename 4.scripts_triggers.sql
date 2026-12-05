@@ -31,3 +31,59 @@ BEGIN
     END IF;
 END //
 DELIMITER ;
+
+
+DELIMITER //
+CREATE OR REPLACE TRIGGER asegurar_like_log_valido
+BEFORE INSERT ON likesLogs
+FOR EACH ROW
+BEGIN
+    DECLARE vOwnerLog INT;
+    DECLARE vTimeLog DATETIME;
+
+    SELECT clienteId INTO vOwnerLog
+    FROM logs
+    WHERE logId = NEW.logId;
+
+    SELECT fechaHora INTO vTimeLog
+    FROM logs
+    WHERE logId = NEW.logId;
+
+    IF(vOwnerLog = NEW.clienteId) THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT= 'Un cliente no puede dar like a sus propios logs.';
+    ELSEIF(DATE(vTimeLog) > NEW.fecha) THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT= 'La fecha del like no puede ser anterior a la del log.';
+    ELSEIF(NEW.fecha > CURDATE()) THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT= 'La fecha del like no puede ser posterior a la fecha actual.';
+    END IF;
+END //
+DELIMITER ;
+
+
+DELIMITER //
+CREATE OR REPLACE TRIGGER asegurar_cliente_no_admin
+BEFORE INSERT ON clientes
+FOR EACH ROW
+BEGIN
+    IF EXISTS (SELECT * FROM administradores a WHERE a.usuarioId = NEW.usuarioId) THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT= 'Un administrador no puede ser también cliente.';
+    END IF;
+END //
+DELIMITER ;
+
+
+DELIMITER //
+CREATE OR REPLACE TRIGGER asegurar_admin_no_cliente
+BEFORE INSERT ON administradores
+FOR EACH ROW
+BEGIN
+    IF EXISTS (SELECT * FROM clientes c WHERE c.usuarioId = NEW.usuarioId) THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT= 'Un cliente no puede ser también administrador.';
+    END IF;
+END //
+DELIMITER ;
