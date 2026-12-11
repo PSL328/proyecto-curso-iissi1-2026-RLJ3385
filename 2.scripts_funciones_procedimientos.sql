@@ -265,3 +265,46 @@ BEGIN
     VALUES (p_clienteId, p_peliculaId, vPosicion);
 END //
 DELIMITER ;
+
+DELIMITER //
+CREATE OR REPLACE FUNCTION fNivelCliente(p_clienteId INT) RETURNS VARCHAR(20)
+BEGIN
+    DECLARE logsRegistrado INT;
+    DECLARE sequidores INT;
+    DECLARE likesRecibido INT;
+
+    IF(NOT EXISTS (SELECT * FROM clientes c WHERE c.usuarioId = p_clienteId)) THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT= 'El cliente indicado no existe.';
+    END IF;
+
+    SET logsRegistrado = (
+        SELECT COUNT(l.logId)
+        FROM logs l
+        WHERE l.clienteId = p_clienteId
+    );
+
+    SET sequidores = (
+        SELECT COUNT(s.seguidorId)*2
+        FROM seguimientos s
+        WHERE s.seguidoId = p_clienteId
+    );
+
+    SET likesRecibido = (
+        SELECT COUNT(lk.likeLogId) * 3
+        FROM likesLogs lk
+        JOIN logs l ON lk.logId = l.logId
+        WHERE l.clienteId = p_clienteId
+    );
+
+    IF (logsRegistrado + sequidores + likesRecibido >= 16) THEN
+        RETURN 'Leyenda';
+    ELSEIF (logsRegistrado + sequidores + likesRecibido >= 10) THEN
+        RETURN 'Crítico';
+    ELSEIF (logsRegistrado + sequidores + likesRecibido >= 2) THEN
+        RETURN 'Aficionado';
+    ELSE
+        RETURN 'Novato';
+    END IF;
+END //
+DELIMITER ;

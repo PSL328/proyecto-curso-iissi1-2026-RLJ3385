@@ -115,7 +115,7 @@ LEFT JOIN logs l ON l.peliculaId = p.peliculaId
 WHERE l.logId IS NULL;
 
 -- Devuelva, para cada cliente con al menos 2 logs en 2024
-SELECT u.Ok nombreUsuario, COUNT(l.logId) AS numeroLogs, ROUND(SUM(p.duracion)/ 60, 1) AS horasVistas, SUM(l.esRewatch) AS numeroRewatch,
+SELECT u.nombreUsuario, COUNT(l.logId) AS numeroLogs, ROUND(SUM(p.duracion)/ 60, 1) AS horasVistas, SUM(l.esRewatch) AS numeroRewatch,
 CASE WHEN SUM(p.duracion) >=450 THEN 'Cinéfilo' WHEN SUM(p.duracion) >= 330 THEN 'Habitual' ELSE 'Ocasional' END AS tipoEspectador,
 ROUND(AVG(l.valoracion), 2) AS valoracionMedia
 FROM usuarios u 
