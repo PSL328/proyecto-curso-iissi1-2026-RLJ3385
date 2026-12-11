@@ -114,6 +114,19 @@ FROM peliculas p
 LEFT JOIN logs l ON l.peliculaId = p.peliculaId
 WHERE l.logId IS NULL;
 
+-- Devuelva, para cada cliente con al menos 2 logs en 2024
+SELECT u.Ok nombreUsuario, COUNT(l.logId) AS numeroLogs, ROUND(SUM(p.duracion)/ 60, 1) AS horasVistas, SUM(l.esRewatch) AS numeroRewatch,
+CASE WHEN SUM(p.duracion) >=450 THEN 'Cinéfilo' WHEN SUM(p.duracion) >= 330 THEN 'Habitual' ELSE 'Ocasional' END AS tipoEspectador,
+ROUND(AVG(l.valoracion), 2) AS valoracionMedia
+FROM usuarios u 
+JOIN logs l ON l.clienteId = u.usuarioId
+JOIN peliculas p ON l.peliculaId = p.peliculaId
+WHERE YEAR(l.fechaHora) = 2024
+GROUP BY u.usuarioId, u.nombreUsuario
+HAVING numeroLogs >= 2
+ORDER BY horasVistas DESC;
+
+
 -- Cursor: resumen de logs y seguidores de cada cliente
 DELIMITER //
 CREATE OR REPLACE PROCEDURE pResumenClientes()
