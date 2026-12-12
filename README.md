@@ -736,7 +736,7 @@ Observaciones:
 - esRewatch es un atributo derivado. Lo guardamos en Logs y lo calcula un trigger (R.N.04).
 - R.N.03 (fechas del log) y el like a un log propio (R.N.07) no se pueden hacer con CHECK, se harán con triggers.
 - La multiplicidad 1..* de Participación se controla en el procedimiento de alta de películas.
-- R.N.09 y R.N.11 se controlan en las consultas y procedimientos.
+- R.N.09 se controla con un trigger (likes) y en las consultas. R.N.11 se controla en un procedimiento.
 
 ### 7.1.  Justificación de la estrategia de transformación de jerarquías
 
@@ -746,7 +746,7 @@ Lo hemos hecho así porque:
 
 - nombreUsuario y correo están solo en Usuarios, así R.N.01 se cumple con un UNIQUE.
 - Las FK de logs, listas, likes, etc. apuntan a Clientes, así un administrador no puede tener logs ni listas. Con una sola tabla Usuarios esto no se podría asegurar.
-- Que cada usuario sea cliente o administrador (y nunca los dos) se comprueba con triggers.
+- Que un usuario no sea cliente y administrador a la vez se comprueba con triggers. Que cada usuario sea uno de los dos se asegura con el procedimiento de alta de clientes.
 
 
 ### 8. Matriz de trazabilidad MC/SQL (opcional):
