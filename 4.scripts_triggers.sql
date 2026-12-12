@@ -87,3 +87,30 @@ BEGIN
     END IF;
 END //
 DELIMITER ;
+
+DELIMITER //
+CREATE OR REPLACE TRIGGER asegurar_privacidad_like
+BEFORE INSERT ON likesLogs
+FOR EACH ROW
+BEGIN
+    DECLARE vLogPrivado BOOLEAN;
+    DECLARE vClienteFollow BOOLEAN;
+
+    SELECT esPrivado INTO vLogPrivado
+    FROM clientes c
+    JOIN logs l ON c.usuarioId = l.clienteId
+    WHERE NEW.logId = l.logId;
+
+    SET vClienteFollow = EXISTS (SELECT * FROM seguimientos s
+    WHERE NEW.clienteId = s.seguidorId AND s.seguidoId IN (
+        SELECT l.clienteId
+        FROM logs l
+        WHERE l.logId = NEW.logId
+    ));
+
+    IF(vLogPrivado AND NOT vClienteFollow) THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'No se puede dar like a un log de un perfil privado al que no sigues.';
+    END IF;
+END //
+DELIMITER ;
